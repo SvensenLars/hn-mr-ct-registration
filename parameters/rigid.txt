@@ -1,0 +1,59 @@
+(FixedInternalImagePixelType  "float")
+(MovingInternalImagePixelType "float")
+
+// ============================================================
+//  Rigid registration (Euler transform)
+// ============================================================
+
+// --- Core components ---
+(Registration         "MultiResolutionRegistration")
+(Interpolator         "BSplineInterpolator")
+(ResampleInterpolator "FinalBSplineInterpolator")
+(Resampler            "DefaultResampler")
+(FixedImagePyramid    "FixedSmoothingImagePyramid")
+(MovingImagePyramid   "MovingSmoothingImagePyramid")
+(Optimizer            "AdaptiveStochasticGradientDescent")
+(Transform            "EulerTransform")
+(Metric               "AdvancedMattesMutualInformation")
+
+// --- Initialization ---
+(AutomaticScalesEstimation          "true")
+(AutomaticTransformInitialization   "true")
+(AutomaticTransformInitializationMethod "GeometricalCenter")  // or "CenterOfGravity"
+(HowToCombineTransforms             "Compose")
+
+// --- Multi-resolution schedule ---
+(NumberOfResolutions 3)
+(ImagePyramidSchedule 8 8 2   4 4 1   1 1 1)
+
+// --- Metric parameters ---
+(NumberOfHistogramBins 64)
+(ErodeMask "false")
+
+// --- Optimizer settings ---
+(MaximumNumberOfIterations 500)
+(MaximumStepLength          1.0)
+(RequiredRatioOfValidSamples 0.05)
+(AutomaticParameterEstimation "true")
+
+// --- Sampling ---
+(ImageSampler           "RandomCoordinate")
+(NumberOfSpatialSamples 20000)
+(NewSamplesEveryIteration "true")
+(MaximumNumberOfSamplingAttempts 1000)
+
+// --- Direction cosines (geometry handling) ---
+(UseDirectionCosines "true")
+
+// --- Interpolation and output ---
+(BSplineInterpolationOrder       1)
+(FinalBSplineInterpolationOrder  1)    // linear for safer intensity (no overshoot)
+
+(DefaultPixelValue 0)
+(WriteResultImage   "true")
+(ResultImagePixelType "float")         // or "short" if you prefer int16
+(ResultImageFormat    "mhd")
+
+// --- Output transform ---
+(WriteITKCompositeTransform "true")
+(ITKTransformOutputFileNameExtension "h5")

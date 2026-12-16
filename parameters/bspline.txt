@@ -1,0 +1,64 @@
+(FixedInternalImagePixelType  "float")
+(MovingInternalImagePixelType "float")
+
+// ============================================================
+//   Deformable registration (B-spline transform) — stabilized
+// ============================================================
+
+// --- Core components ---
+(Registration         "MultiMetricMultiResolutionRegistration")
+(Interpolator         "BSplineInterpolator")
+(ResampleInterpolator "FinalBSplineInterpolator")
+(Resampler            "DefaultResampler")
+(FixedImagePyramid    "FixedSmoothingImagePyramid")
+(MovingImagePyramid   "MovingSmoothingImagePyramid")
+(Optimizer            "AdaptiveStochasticGradientDescent")
+(Transform            "BSplineTransform")
+
+// --- Metrics ---
+(Metric  "AdvancedMattesMutualInformation" "TransformBendingEnergyPenalty")
+(Metric0Weight  1.0)     // image similarity
+(Metric1Weight  10.0)    // stronger regularization (try 8–20)
+(NumberOfHistogramBins 64)
+
+// --- Transformation control ---
+(BSplineTransformSplineOrder 3)
+(GridSpacingSchedule 4 2 1)           // coarse → fine
+(FinalGridSpacingInPhysicalUnits 15)  // coarser grid (12–20 mm typical H&N)
+(HowToCombineTransforms "Compose")
+
+// --- Multi-resolution schedule ---
+(NumberOfResolutions 3)
+(ImagePyramidSchedule 8 8 2   4 4 1   1 1 1)
+
+// --- Optimizer ---
+(MaximumNumberOfIterations 500)   // fewer to avoid drift
+(MaximumStepLength          0.25) // smaller steps for stability
+(AutomaticParameterEstimation "true")
+(UseAdaptiveStepSizes        "true")
+
+// --- Sampling ---
+(ImageSampler                 "RandomCoordinate")
+(NumberOfSpatialSamples       8000)
+(NewSamplesEveryIteration     "true")
+(MaximumNumberOfSamplingAttempts 1000)
+(RequiredRatioOfValidSamples  0.10) // ensure overlap; helps MI
+// (SampleRegionSize 40)        // optional; uncomment if you want localized sampling
+// (UseRandomSampleRegion "true")
+
+// --- Geometry / orientation ---
+(UseDirectionCosines "true")   // set to "false" if headers are unreliable
+
+// --- Interpolation & output ---
+(BSplineInterpolationOrder       1)
+(FinalBSplineInterpolationOrder  1)
+(DefaultPixelValue 0)
+(WriteResultImage "true")
+(ResultImagePixelType "float")
+(ResultImageFormat "mhd")
+
+// --- Logging & transform save ---
+(ShowExactMetricValue "false")
+(WriteTransformParametersEachResolution "true")
+(WriteITKCompositeTransform "true")
+(ITKTransformOutputFileNameExtension "h5")
